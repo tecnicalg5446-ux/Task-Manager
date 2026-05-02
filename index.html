@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-mark">✦</span>
+        <h1>Task Manager</h1>
+      </div>
+      <div class="header-center">
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input type="text" id="search-input" placeholder='Search tasks… (Press "/")'  autocomplete="off" />
+          <kbd class="search-kbd" id="search-kbd">/</kbd>
+        </div>
+      </div>
+      <div class="header-stats">
+        <div class="stat">
+          <span class="stat-num" id="stat-total">0</span>
+          <span class="stat-label">Total</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-num" id="stat-done">0</span>
+          <span class="stat-label">Done</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-num" id="stat-pending">0</span>
+          <span class="stat-label">Pending</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <p class="sidebar-label">Filter View</p>
+      <nav class="filter-nav">
+        <button class="filter-btn active" data-filter="all">
+          <span class="filter-icon">◈</span> All Tasks
+        </button>
+        <button class="filter-btn" data-filter="pending">
+          <span class="filter-icon">◌</span> Pending
+        </button>
+        <button class="filter-btn" data-filter="completed">
+          <span class="filter-icon">◉</span> Completed
+        </button>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+
+      <p class="sidebar-label">Priority</p>
+      <nav class="filter-nav" id="priority-filter-nav">
+        <button class="filter-btn active" data-priority="all">
+          <span class="filter-icon">◈</span> All
+        </button>
+        <button class="filter-btn" data-priority="high">
+          <span class="prio-dot high"></span> High
+        </button>
+        <button class="filter-btn" data-priority="medium">
+          <span class="prio-dot medium"></span> Medium
+        </button>
+        <button class="filter-btn" data-priority="low">
+          <span class="prio-dot low"></span> Low
+        </button>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+
+      <p class="sidebar-label">Tags</p>
+      <div class="tag-filter-list" id="tag-filter-list">
+        <span class="tag-filter-empty">No tags yet</span>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <p class="sidebar-label">Data</p>
+      <div class="data-actions">
+        <button class="data-btn" id="export-btn">↑ Export JSON</button>
+        <label class="data-btn" for="import-file">↓ Import JSON</label>
+        <input type="file" id="import-file" accept=".json" style="display:none" />
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <p class="sidebar-label">New Task <kbd class="inline-kbd">N</kbd></p>
+      <div class="task-form">
+        <div class="form-group">
+          <label for="task-title">Title</label>
+          <input type="text" id="task-title" placeholder="What needs doing?" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="task-desc">Description</label>
+          <textarea id="task-desc" placeholder="Add details..." rows="2"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="task-date">Due Date</label>
+            <input type="date" id="task-date" />
+          </div>
+          <div class="form-group">
+            <label for="task-priority">Priority</label>
+            <select id="task-priority">
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="task-tags">Tags <span class="hint">(comma separated)</span></label>
+          <input type="text" id="task-tags" placeholder="work, design, urgent" autocomplete="off" />
+        </div>
+        <button class="add-btn" id="add-task-btn">
+          <span>+ Add Task</span>
+          <kbd class="btn-kbd">↵</kbd>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="tasks-header">
+        <h2 class="tasks-title" id="tasks-title">All Tasks</h2>
+        <div class="tasks-controls">
+          <span class="tasks-count" id="tasks-count">0 tasks</span>
+          <div class="sort-wrap">
+            <label for="sort-select">Sort</label>
+            <select id="sort-select">
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="due">Due Date</option>
+              <option value="priority">Priority</option>
+              <option value="alpha">A → Z</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="task-list" id="task-list">
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon">✦</div>
+          <p class="empty-text">No tasks here yet.</p>
+          <p class="empty-sub">Add your first task using the form.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Edit Task</h3>
+        <button class="modal-close" id="modal-close">✕</button>
+      </div>
+      <div class="form-group">
+        <label for="edit-title">Title</label>
+        <input type="text" id="edit-title" />
+      </div>
+      <div class="form-group">
+        <label for="edit-desc">Description</label>
+        <textarea id="edit-desc" rows="3"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="edit-date">Due Date</label>
+          <input type="date" id="edit-date" />
+        </div>
+        <div class="form-group">
+          <label for="edit-priority">Priority</label>
+          <select id="edit-priority">
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="edit-tags">Tags <span class="hint">(comma separated)</span></label>
+        <input type="text" id="edit-tags" placeholder="work, design, urgent" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="modal-cancel">Cancel</button>
+        <button class="btn-save" id="modal-save">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast / Undo -->
+  <div class="toast" id="toast">
+    <span id="toast-msg"></span>
+    <button class="toast-undo" id="toast-undo" style="display:none">Undo</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
